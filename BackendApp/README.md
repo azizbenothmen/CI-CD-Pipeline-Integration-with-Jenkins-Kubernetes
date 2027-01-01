@@ -5,7 +5,7 @@ This document describes the Continuous Integration and Continuous Deployment (CI
 ## Pipeline Overview
 
 <!-- Reserved place for CI/CD pipeline diagram image -->
-![CI/CD Pipeline Diagram](./pipeline.jpeg)
+![CI/CD Pipeline Diagram](BackendApp/pipeline.jpeg)
 > **Note:** Place your generated CI/CD pipeline diagram at `./docs/images/cicd-pipeline.png` (or update the image path above).
 
 ---
