@@ -11,75 +11,60 @@ pipeline {
 
     stages {
         stage('Install Dependencies') {
-            dir('BackendApp'){
-                steps {
-                    sh 'npm install'
-                }
+            steps {
+                dir('BackendApp') { sh 'npm install' }
             }
         }
-            
         stage('SonarQube') {
-            dir('BackendApp'){
-                environment {
+            environment {
                 SCANNER_HOME = tool 'sonarScanner'
             }
             steps {
-                withSonarQubeEnv('sonarQube') {
-                    sh '$SCANNER_HOME/bin/sonar-scanner -Dsonar.projectKey=backend-App -Dsonar.sources=.'
+                dir('BackendApp') {
+                    withSonarQubeEnv('sonarQube') {
+                        sh '$SCANNER_HOME/bin/sonar-scanner -Dsonar.projectKey=backend-App -Dsonar.sources=.'
+                    }
                 }
-            }  
-        }
+            }
         }
         stage('Quality Gate') {
-            dir('BackendApp'){
-                steps {
+            steps {
                 timeout(time: 5, unit: 'MINUTES') {
-                      waitForQualityGate abortPipeline: true
+                    waitForQualityGate abortPipeline: true
                 }
             }
-            }
-           
         }
         stage('Test') {
-            dir('BackendApp'){
-                steps {
-                    sh 'npm run test'
-                }
+            steps {
+                dir('BackendApp') { sh 'npm run test' }
             }
         }
         stage('Build') {
-            dir('BackendApp'){
-                steps {
-                    sh "docker build -t azizbenothmen2/appbackend ."
-                }
+            steps {
+                dir('BackendApp') { sh 'docker build -t azizbenothmen2/appbackend .' }
             }
         }
         stage('login') {
-            dir('BackendApp'){
-                steps {
-                    sh 'echo $DOCKERHUB_CREDENTIALS_PSW | docker login -u $DOCKERHUB_CREDENTIALS_USR --password-stdin'
-                }
+            steps {
+                sh 'echo $DOCKERHUB_CREDENTIALS_PSW | docker login -u $DOCKERHUB_CREDENTIALS_USR --password-stdin'
             }
         }
         stage('push') {
-            dir('BackendApp'){
-                steps {
-                    sh "docker push azizbenothmen2/appbackend"
+            steps {
+                sh 'docker push azizbenothmen2/appbackend'
+            }
+        }
+        stage('Deploying') {
+            steps {
+                dir('BackendApp-manifests') {
+                    withKubeConfig([credentialsId: 'devconfig', serverUrl: 'https://k3d-dev-server-0:6443']) {
+                        sh '''
+                            kubectl apply -f deployment.yml -f service.yml
+                        '''
+                    }
                 }
             }
         }
-        stage('Deploying'){
-        steps{
-            dir('BackendApp-manifests') {
-            withKubeConfig([credentialsId: 'devconfig', serverUrl: 'https://k3d-dev-server-0:6443']) {
-                sh '''
-                    kubectl apply -f deployment.yml
-                    kubectl apply -f service.yml'''
-            }
-                
-            }
-        }
-        } 
     }
     post{
         success {
