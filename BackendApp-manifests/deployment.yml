@@ -18,4 +18,7 @@ spec:
       - name: backend-app
         image: azizbenothmen2/appbackend
         ports:
-        - containerPort: 8083
+        - containerPort: 5000
+        envFrom:
+        - secretRef:
+            name: myapp-secret
