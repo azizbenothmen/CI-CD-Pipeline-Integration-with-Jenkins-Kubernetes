@@ -39,7 +39,7 @@ pipeline {
         }
         stage('Build') {
             steps {
-                sh "docker build -t azizbenothmen2/Appbackend ."
+                sh "docker build -t azizbenothmen2/appbackend ."
             }
         }
         stage('login') {
@@ -49,7 +49,7 @@ pipeline {
         }
         stage('push') {
             steps {
-                sh "docker push azizbenothmen2/Appbackend"
+                sh "docker push azizbenothmen2/appbackend"
             }
         }
         
