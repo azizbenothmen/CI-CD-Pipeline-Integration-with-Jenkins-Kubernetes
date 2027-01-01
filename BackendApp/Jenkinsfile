@@ -52,9 +52,18 @@ pipeline {
                 sh "docker push azizbenothmen2/appbackend"
             }
         }
-        
-        
-        
+        stage('Deploying'){
+        steps{
+            dir('Backend/BackendApp-manifests') {
+            withKubeConfig([credentialsId: 'devconfig', serverUrl: 'https://k3d-dev-server-0:6443']) {
+                sh '''
+                    kubectl apply -f deployment.yml
+                    kubectl apply -f service.yml'''
+            }
+                
+            }
+        }
+        } 
     }
     post{
         success {
