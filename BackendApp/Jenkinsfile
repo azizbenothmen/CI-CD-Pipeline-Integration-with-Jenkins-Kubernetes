@@ -15,11 +15,6 @@ pipeline {
                 sh 'npm install'
             }
         }
-        stage('Test') {
-            steps {
-                sh 'npm run test'
-            }
-        }
         stage('SonarQube') {
             environment {
                 SCANNER_HOME = tool 'sonarScanner'
@@ -35,6 +30,11 @@ pipeline {
                 timeout(time: 5, unit: 'MINUTES') {
                       waitForQualityGate abortPipeline: true
                 }
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'npm run test'
             }
         }
         stage('Build') {
